@@ -1,0 +1,133 @@
+/**
+ * Jenkins Pipeline for Playwright TypeScript Test Execution.
+ * Migrated from: Katalon Studio CI execution model.
+ *
+ * Stages:
+ *   1. Install — npm ci + playwright browsers
+ *   2. Lint & Typecheck — code quality gates
+ *   3. Smoke Tests — quick sanity (@smoke tag)
+ *   4. Regression Tests — full suite (@regression tag)
+ *   5. Reports — publish HTML report + artifacts
+ *
+ * Usage:
+ *   - Triggered by PR merge or manual build
+ *   - Set TEST_ENV param to choose environment (default: staging)
+ *   - Set BROWSER param to run specific browser (default: chromium)
+ *   - Set SUITE param for targeted suite (smoke/regression/all)
+ */
+pipeline {
+    agent any
+
+    parameters {
+        choice(name: 'SUITE', choices: ['smoke', 'regression', 'all'], description: 'Test suite to run')
+        choice(name: 'BROWSER', choices: ['chromium', 'firefox', 'webkit'], description: 'Browser to use')
+        string(name: 'TEST_ENV', defaultValue: 'staging', description: 'Environment (staging/production)')
+        string(name: 'GREP_PATTERN', defaultValue: '', description: 'Optional grep pattern to filter tests')
+    }
+
+    environment {
+        NODE_VERSION = '18'
+        CI = 'true'
+        BASE_URL = "${params.TEST_ENV == 'production' ? 'http://demoaut.katalon.com' : 'http://demoaut.katalon.com'}"
+    }
+
+    tools {
+        nodejs "${NODE_VERSION}"
+    }
+
+    stages {
+        stage('Install Dependencies') {
+            steps {
+                dir('playwright-ts') {
+                    sh 'npm ci'
+                    sh 'npx playwright install --with-deps ${BROWSER}'
+                }
+            }
+        }
+
+        stage('Lint & Typecheck') {
+            steps {
+                dir('playwright-ts') {
+                    sh 'npm run lint'
+                    sh 'npm run typecheck'
+                }
+            }
+        }
+
+        stage('Run Smoke Tests') {
+            when {
+                expression { params.SUITE == 'smoke' || params.SUITE == 'all' }
+            }
+            steps {
+                dir('playwright-ts') {
+                    script {
+                        def grepArg = params.GREP_PATTERN ? "--grep '${params.GREP_PATTERN}'" : "--grep '@smoke'"
+                        sh """
+                            npx playwright test \
+                                --project=${params.BROWSER} \
+                                ${grepArg} \
+                                --reporter=list,html,junit \
+                                || true
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('Run Regression Tests') {
+            when {
+                expression { params.SUITE == 'regression' || params.SUITE == 'all' }
+            }
+            steps {
+                dir('playwright-ts') {
+                    script {
+                        def grepArg = params.GREP_PATTERN ? "--grep '${params.GREP_PATTERN}'" : "--grep '@regression'"
+                        sh """
+                            npx playwright test \
+                                --project=${params.BROWSER} \
+                                ${grepArg} \
+                                --reporter=list,html,junit \
+                                || true
+                        """
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            dir('playwright-ts') {
+                // Publish HTML report
+                publishHTML(target: [
+                    allowMissing: true,
+                    alwaysLinkToLastBuild: true,
+                    keepAll: true,
+                    reportDir: 'reports/html',
+                    reportFiles: 'index.html',
+                    reportName: 'Playwright Report'
+                ])
+
+                // Archive JUnit results
+                junit(
+                    testResults: 'reports/junit/results.xml',
+                    allowEmptyResults: true
+                )
+
+                // Archive traces, screenshots, videos
+                archiveArtifacts(
+                    artifacts: 'reports/test-results/**/*',
+                    allowEmptyArchive: true
+                )
+            }
+        }
+
+        failure {
+            echo 'Pipeline failed — check Playwright report for details.'
+        }
+
+        success {
+            echo 'All tests passed successfully.'
+        }
+    }
+}

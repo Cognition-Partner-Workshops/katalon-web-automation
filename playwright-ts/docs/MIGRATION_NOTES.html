@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Migration Notes — Katalon → Playwright TypeScript</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 960px; margin: 0 auto; padding: 2rem; color: #24292f; line-height: 1.6; }
+  h1 { border-bottom: 2px solid #d0d7de; padding-bottom: .5rem; }
+  h2 { border-bottom: 1px solid #d0d7de; padding-bottom: .3rem; margin-top: 2rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  th, td { border: 1px solid #d0d7de; padding: 8px 12px; text-align: left; }
+  th { background: #f6f8fa; font-weight: 600; }
+  tr:nth-child(even) { background: #f6f8fa; }
+  code { background: #f6f8fa; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+  pre { background: #f6f8fa; padding: 1rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  hr { border: none; border-top: 1px solid #d0d7de; margin: 2rem 0; }
+  ul, ol { padding-left: 1.5rem; }
+  li { margin: 0.3rem 0; }
+  strong { color: #1f2328; }
+  .stats td:first-child { font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Migration Notes — Katalon → Playwright TypeScript</h1>
+<h2>How to Run</h2>
+<h3>Prerequisites</h3>
+<ul>
+<li>Node.js 18+</li>
+<li>npm 9+</li>
+</ul>
+<h3>Setup</h3>
+<pre><code>cd playwright-ts
+npm ci
+npx playwright install --with-deps</code></pre>
+<h3>Run Tests</h3>
+<pre><code># Run all tests (chromium)
+npx playwright test
+
+# Run smoke suite only
+npx playwright test --grep "@smoke"
+
+# Run regression suite
+npx playwright test --grep "@regression"
+
+# Run specific module
+npx playwright test --grep "@dropdown"
+npx playwright test --grep "@alerts"
+npx playwright test --grep "@frames"
+npx playwright test --grep "@windows"
+npx playwright test --grep "@upload"
+npx playwright test --grep "@webtable"
+npx playwright test --grep "@cura"
+npx playwright test --grep "@custom-keywords"
+
+# Run in headed mode
+npx playwright test --headed
+
+# Run specific browser
+npx playwright test --project=firefox
+npx playwright test --project=webkit
+
+# Run with UI mode
+npx playwright test --ui</code></pre>
+<h3>Code Quality</h3>
+<pre><code>npm run lint        # ESLint
+npm run typecheck   # TypeScript strict compilation
+npm run format      # Prettier</code></pre>
+<h3>Reports</h3>
+<pre><code># Open HTML report after test run
+npx playwright show-report reports/html</code></pre>
+<hr>
+<h2>Suite Mapping (Katalon → Playwright)</h2>
+<table>
+<thead><tr><th>Katalon Test Suite / Folder</th><th>Playwright Tag(s)</th><th>Test File</th></tr></thead>
+<tbody>
+<tr><td>DropDown_Handling/ (12 cases)</td><td><code>@dropdown @regression</code></td><td><code>tests/dropdown/dropdown-handling.spec.ts</code></td></tr>
+<tr><td>How to Handle Alerts/ (4 cases)</td><td><code>@alerts @regression</code></td><td><code>tests/alerts/alert-handling.spec.ts</code></td></tr>
+<tr><td>How to Handle Frames/ (2 cases)</td><td><code>@frames @regression</code></td><td><code>tests/frames/frame-handling.spec.ts</code></td></tr>
+<tr><td>How to Handle Windows/ (3 cases)</td><td><code>@windows @regression</code></td><td><code>tests/windows/window-handling.spec.ts</code></td></tr>
+<tr><td>How to Handle File Uploads/ (3 cases)</td><td><code>@upload @regression</code></td><td><code>tests/upload/file-upload.spec.ts</code></td></tr>
+<tr><td>Webtable_Handling/ (2 cases)</td><td><code>@webtable @regression</code></td><td><code>tests/webtable/webtable-handling.spec.ts</code></td></tr>
+<tr><td>Record and Playback/ (7 cases)</td><td><code>@cura @regression</code></td><td><code>tests/cura/cura-healthcare.spec.ts</code></td></tr>
+<tr><td>How to use Test Data/ (3 cases)</td><td><code>@cura @data-driven @regression</code></td><td><code>tests/cura/cura-healthcare.spec.ts</code></td></tr>
+<tr><td>Custom Keyword Dropdown/ (2 cases)</td><td><code>@custom-keywords @regression</code></td><td><code>tests/custom-keywords/dropdown-keywords.spec.ts</code></td></tr>
+<tr><td>Smoke (cross-cutting)</td><td><code>@smoke</code></td><td><code>tests/smoke/sample-smoke.spec.ts</code></td></tr>
+</tbody>
+</table>
+<p><strong>Total: 38 Katalon test cases → 8 Playwright spec files with 30+ tests</strong></p>
+<hr>
+<h2>Object Repository Mapping</h2>
+<table>
+<thead><tr><th>Katalon OR Folder</th><th>Playwright Module</th><th>Pattern</th></tr></thead>
+<tbody>
+<tr><td><code>Alerts/</code></td><td><code>selectors/alerts.selectors.ts</code></td><td>Factory function</td></tr>
+<tr><td><code>DropDown/</code></td><td><code>selectors/dropdown.selectors.ts</code></td><td>Factory function</td></tr>
+<tr><td><code>Frames/</code></td><td><code>selectors/frames.selectors.ts</code></td><td>Factory function</td></tr>
+<tr><td><code>Windows/</code></td><td><code>selectors/windows.selectors.ts</code></td><td>Factory function</td></tr>
+<tr><td><code>Upload File object/</code></td><td><code>selectors/upload.selectors.ts</code></td><td>Factory function</td></tr>
+<tr><td><code>Page_CURA Healthcare*/</code></td><td><code>pages/CuraHealthcarePage.ts</code></td><td>Page Object class</td></tr>
+<tr><td><code>demoaut.katalon.com/</code></td><td><code>pages/CuraHealthcarePage.ts</code></td><td>Page Object class</td></tr>
+<tr><td><code>Page_Home Page/</code>, <code>Page_Login/</code></td><td><code>pages/CuraHealthcarePage.ts</code></td><td>Page Object class</td></tr>
+</tbody>
+</table>
+<hr>
+<h2>Custom Keyword Mapping</h2>
+<table>
+<thead><tr><th>Katalon Keyword Class</th><th>Playwright Module</th><th>Functions</th></tr></thead>
+<tbody>
+<tr><td><code>VerifyDataInWebTable.groovy</code></td><td><code>keywords/webTable.keywords.ts</code></td><td>5 functions</td></tr>
+<tr><td><code>webTable.groovy</code></td><td><code>keywords/webTable.keywords.ts</code></td><td>4 functions</td></tr>
+<tr><td><code>VerifyDrodownValues_AlphabeticalOrder.groovy</code></td><td><code>keywords/dropdown.keywords.ts</code></td><td>1 function</td></tr>
+<tr><td><code>VerifyExpectedAndActualOptionsInDropdown.groovy</code></td><td><code>keywords/dropdown.keywords.ts</code></td><td>1 function</td></tr>
+<tr><td><code>HighlightElement.groovy</code></td><td><code>keywords/highlight.keywords.ts</code></td><td>1 function</td></tr>
+<tr><td><code>DatepickerHandler.groovy</code></td><td><code>keywords/datepicker.keywords.ts</code></td><td>1 function</td></tr>
+<tr><td><code>Verify_Text_In_WebElement.groovy</code></td><td><code>keywords/textVerification.keywords.ts</code></td><td>1 function</td></tr>
+<tr><td><code>TestDataGenerator.groovy</code></td><td><code>keywords/testData.keywords.ts</code></td><td>14 functions</td></tr>
+</tbody>
+</table>
+<p><strong>Total: 8 Groovy keyword classes → 6 TypeScript modules with 28 functions</strong></p>
+<hr>
+<h2>Global Variables Mapping</h2>
+<table>
+<thead><tr><th>Katalon GlobalVariable</th><th>Playwright Equivalent</th></tr></thead>
+<tbody>
+<tr><td><code>URL_Katalon_Demo</code></td><td><code>env.urlKatalonDemo</code> / <code>process.env.URL_KATALON_DEMO</code></td></tr>
+<tr><td><code>URL_Iframe</code></td><td><code>env.urlIframe</code> / <code>process.env.URL_IFRAME</code></td></tr>
+<tr><td><code>URL_WindowHandeling</code></td><td><code>env.urlWindowHandling</code> / <code>process.env.URL_WINDOW_HANDLING</code></td></tr>
+<tr><td><code>FileDownloadCheckingURL</code></td><td><code>env.fileDownloadUrl</code> / <code>process.env.FILE_DOWNLOAD_URL</code></td></tr>
+<tr><td><code>Dropdown_Html_path</code></td><td><code>path.join(env.htmlFixturesDir, 'Dropdown.html')</code></td></tr>
+<tr><td><code>Alerts_Html_path</code></td><td><code>path.join(env.htmlFixturesDir, 'How to Handle Alerts.html')</code></td></tr>
+<tr><td><code>Alert2_Html_Path</code></td><td><code>path.join(env.htmlFixturesDir, 'How to Handle Alerts2.html')</code></td></tr>
+<tr><td><code>Frames_Html_Path</code></td><td><code>path.join(env.htmlFixturesDir, 'How to Handle Frames.html')</code></td></tr>
+<tr><td><code>MultiSelection_dropDown_Html_Path</code></td><td><code>path.join(env.htmlFixturesDir, 'MultiSelection_dropDown.html')</code></td></tr>
+<tr><td><code>UploadFile_Html_Path</code></td><td><code>path.join(env.htmlFixturesDir, 'UploadFile.html')</code></td></tr>
+<tr><td><code>WebTable1_Html_Path</code></td><td><code>path.join(env.htmlFixturesDir, 'WebTable_Handling_Scenario1.html')</code></td></tr>
+<tr><td><code>WebTable2_Html_Path</code></td><td><code>path.join(env.htmlFixturesDir, 'WebTable_Handling_Scenario2.html')</code></td></tr>
+<tr><td><code>Image_Upload_Path</code></td><td><code>path.join(env.imageFilesDir, 'Desert.jpg')</code></td></tr>
+</tbody>
+</table>
+<hr>
+<h2>Known Gaps &amp; Recommended Follow-ups</h2>
+<h3>Known Gaps</h3>
+<ol>
+<li><strong>File Download Test</strong>: The original test downloads <code>smilechart.xls</code> from <code>spreadsheetpage.com</code> with a hardcoded Windows path. The Playwright test verifies the page loads but full download verification requires environment-specific download directory setup.</li>
+<li><strong>Excel/CSV Test Data</strong>: Katalon uses <code>findTestData()</code> to read directly from Excel/CSV files. The Playwright equivalent uses JSON fixtures. If exact Excel/CSV parsing is needed, consider adding <code>xlsx</code> or <code>csv-parse</code> packages.</li>
+<li><strong>HTML Fixtures Path</strong>: Local HTML fixtures use <code>file://</code> protocol. Some tests may behave differently in CI. Consider serving fixtures via a local HTTP server for CI.</li>
+<li><strong>Thread.sleep() Replacements</strong>: All Katalon <code>WebUI.delay()</code> and <code>Thread.sleep()</code> calls have been replaced with Playwright auto-waits.</li>
+<li><strong>Multi-browser Support</strong>: Some <code>evaluate()</code> calls in dropdown tests may need cross-browser adjustments.</li>
+</ol>
+<h3>Recommended Follow-ups</h3>
+<ul>
+<li>Add <code>@flaky</code> tag for tests that need stabilization</li>
+<li>Consider adding visual regression tests with <code>toHaveScreenshot()</code></li>
+<li>Set up local HTTP server for HTML fixture files in CI pipeline</li>
+<li>Add API-level tests if the CURA backend has REST endpoints</li>
+<li>Implement Playwright's <code>storageState</code> for authenticated test fixtures</li>
+<li>Add accessibility testing with <code>@axe-core/playwright</code></li>
+</ul>
+<hr>
+<h2>CI/CD Integration</h2>
+<h3>Jenkins</h3>
+<p>See <code>Jenkinsfile</code> in the project root. Supports:</p>
+<ul>
+<li>Parameterized builds (suite, browser, environment)</li>
+<li>HTML report publishing</li>
+<li>JUnit result archiving</li>
+<li>Trace/screenshot/video artifact collection</li>
+</ul>
+<h3>Running in CI</h3>
+<pre><code># Set CI=true for CI-optimized settings (retries, single worker)
+CI=true npx playwright test --grep "@smoke" --project=chromium</code></pre>
+<hr>
+<h2>Migration Statistics</h2>
+<table class="stats">
+<thead><tr><th>Metric</th><th>Count</th></tr></thead>
+<tbody>
+<tr><td>Katalon Test Cases migrated</td><td>38</td></tr>
+<tr><td>Playwright test files</td><td>8</td></tr>
+<tr><td>Playwright test cases</td><td>30+</td></tr>
+<tr><td>Selector modules</td><td>5</td></tr>
+<tr><td>Page Object classes</td><td>1 (CuraHealthcarePage)</td></tr>
+<tr><td>Keyword modules</td><td>6</td></tr>
+<tr><td>Keyword functions</td><td>28</td></tr>
+<tr><td>Global Variables mapped</td><td>13</td></tr>
+<tr><td>Hard sleeps eliminated</td><td>All</td></tr>
+<tr><td>External JARs removed</td><td>1 (lorem-2.1.jar)</td></tr>
+</tbody>
+</table>
+</body>
+</html>
