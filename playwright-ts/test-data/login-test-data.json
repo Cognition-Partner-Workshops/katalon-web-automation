@@ -1,0 +1,20 @@
+[
+  {
+    "username": "",
+    "password": "",
+    "typeOfInput": "Blank",
+    "expectedResult": "Login failed! Please ensure the username and password are valid."
+  },
+  {
+    "username": "Test User",
+    "password": "1234567890",
+    "typeOfInput": "Invalid",
+    "expectedResult": "Login failed! Please ensure the username and password are valid."
+  },
+  {
+    "username": "John Doe",
+    "password": "ThisIsNotAPassword",
+    "typeOfInput": "Valid",
+    "expectedResult": "Make Appointment"
+  }
+]

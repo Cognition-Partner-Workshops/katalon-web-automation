@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Migration Matrix: Katalon → Playwright TypeScript</title>
+  <style>
+    :root { --primary: #2563eb; --bg: #f8fafc; --card: #ffffff; --border: #e2e8f0; --text: #1e293b; --muted: #64748b; --green: #16a34a; --amber: #d97706; --red: #dc2626; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 2rem; max-width: 1400px; margin: 0 auto; }
+    h1 { font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem; }
+    h2 { font-size: 1.5rem; margin: 2rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--primary); }
+    h3 { font-size: 1.15rem; margin: 1.5rem 0 0.75rem; color: var(--primary); }
+    .subtitle { color: var(--muted); margin-bottom: 2rem; }
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .summary-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .summary-card .number { font-size: 2rem; font-weight: 700; color: var(--primary); }
+    .summary-card .label { color: var(--muted); font-size: 0.875rem; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; background: var(--card); border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    th { background: var(--primary); color: white; padding: 0.75rem 1rem; text-align: left; font-weight: 600; font-size: 0.875rem; }
+    td { padding: 0.6rem 1rem; border-bottom: 1px solid var(--border); font-size: 0.875rem; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f1f5f9; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+    .badge-simple { background: #dcfce7; color: var(--green); }
+    .badge-complex { background: #fef3c7; color: var(--amber); }
+    .badge-keyword { background: #dbeafe; color: var(--primary); }
+    .badge-risk-high { background: #fee2e2; color: var(--red); }
+    .badge-risk-med { background: #fef3c7; color: var(--amber); }
+    .tag { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 0.7rem; background: #e0e7ff; color: #3730a3; margin-right: 3px; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 3px; font-size: 0.8rem; font-family: 'Fira Code', 'Consolas', monospace; }
+    .section { margin-bottom: 2.5rem; }
+    .risk-table td:first-child { font-weight: 600; }
+    nav { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; margin-bottom: 2rem; }
+    nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+    nav a { color: var(--primary); text-decoration: none; font-size: 0.875rem; }
+    nav a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<h1>Migration Matrix: Katalon &rarr; Playwright TypeScript</h1>
+<p class="subtitle">Generated for <strong>Cognition-Partner-Workshops/katalon-web-automation</strong></p>
+
+<nav>
+  <ul>
+    <li><a href="#summary">Summary</a></li>
+    <li><a href="#test-cases">Test Cases</a></li>
+    <li><a href="#suites">Test Suites</a></li>
+    <li><a href="#keywords">Custom Keywords</a></li>
+    <li><a href="#object-repo">Object Repository</a></li>
+    <li><a href="#globals">Global Variables</a></li>
+    <li><a href="#data-files">Data Files</a></li>
+    <li><a href="#risks">High-Risk Areas</a></li>
+    <li><a href="#pr-plan">PR Sequence</a></li>
+  </ul>
+</nav>
+
+<section id="summary" class="section">
+  <h2>Inventory Summary</h2>
+  <div class="summary-grid">
+    <div class="summary-card"><div class="number">38</div><div class="label">Test Cases</div></div>
+    <div class="summary-card"><div class="number">4</div><div class="label">Test Suites</div></div>
+    <div class="summary-card"><div class="number">8</div><div class="label">Keyword Classes</div></div>
+    <div class="summary-card"><div class="number">42</div><div class="label">Object Repository Items</div></div>
+    <div class="summary-card"><div class="number">15</div><div class="label">Global Variables</div></div>
+    <div class="summary-card"><div class="number">3</div><div class="label">Data Files</div></div>
+    <div class="summary-card"><div class="number">8</div><div class="label">HTML Fixtures</div></div>
+    <div class="summary-card"><div class="number">1</div><div class="label">Test Listener</div></div>
+  </div>
+</section>
+
+<section id="test-cases" class="section">
+  <h2>Test Cases &mdash; Classification &amp; Mapping</h2>
+
+  <h3>Module 1: DropDown_Handling (12 tests)</h3>
+  <table>
+    <tr><th>#</th><th>Katalon Test Case</th><th>Classification</th><th>Playwright Target</th><th>Tags</th></tr>
+    <tr><td>1</td><td>SelectByIndex</td><td><span class="badge badge-simple">Simple</span></td><td><code>tests/dropdown/dropdown-handling.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@dropdown</span></td></tr>
+    <tr><td>2</td><td>SelectByLabel</td><td><span class="badge badge-simple">Simple</span></td><td><code>tests/dropdown/dropdown-handling.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@dropdown</span></td></tr>
+    <tr><td>3</td><td>SelectByValue</td><td><span class="badge badge-simple">Simple</span></td><td><code>tests/dropdown/dropdown-handling.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@dropdown</span></td></tr>
+    <tr><td>4</td><td>DeSelectByIndex</td><td><span class="badge badge-simple">Simple</span></td><td><code>tests/dropdown/dropdown-handling.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@dropdown</span></td></tr>
+    <tr><td>5</td><td>DeSelectByLabel</td><td><span class="badge badge-simple">Simple</span></td><td><code>tests/dropdown/dropdown-handling.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@dropdown</span></td></tr>
+    <tr><td>6</td><td>DeSelectByValue</td><td><span class="badge badge-simple">Simple</span></td><td><code>tests/dropdown/dropdown-handling.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@dropdown</span></td></tr>
+    <tr><td>7</td><td>SelectAll_Option</td><td><span class="badge badge-simple">Simple</span></td><td><code>tests/dropdown/dropdown-handling.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@dropdown</span></td></tr>
+    <tr><td>8</td><td>DeselectAll_Option</td><td><span class="badge badge-simple">Simple</span></td><td><code>tests/dropdown/dropdown-handling.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@dropdown</span></td></tr>
+    <tr><td>9</td><td>Get_Number_Of_Selected_Option</td><td><span class="badge badge-simple">Simple</span></td><td><code>tests/dropdown/dropdown-handling.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@dropdown</span></td></tr>
+    <tr><td>10</td><td>Get_Number_Of_Total_Option</td><td><span class="badge badge-simple">Simple</span></td><td><code>tests/dropdown/dropdown-handling.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@dropdown</span></td></tr>
+    <tr><td>11</td><td>Verify_Option_Not_Present_By_Label</td><td><span class="badge badge-simple">Simple</span></td><td><code>tests/dropdown/dropdown-handling.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@dropdown</span></td></tr>
+    <tr><td>12</td><td>Verify_Option_Not_Present_By_Value</td><td><span class="badge badge-simple">Simple</span></td><td><code>tests/dropdown/dropdown-handling.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@dropdown</span></td></tr>
+  </table>
+
+  <h3>Module 2: How to Handle Alerts (4 tests)</h3>
+  <table>
+    <tr><th>#</th><th>Katalon Test Case</th><th>Classification</th><th>Playwright Target</th><th>Tags</th></tr>
+    <tr><td>1</td><td>Accepting a alert</td><td><span class="badge badge-simple">Simple</span></td><td><code>tests/alerts/alert-handling.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@alerts</span></td></tr>
+    <tr><td>2</td><td>Dismissing a alert</td><td><span class="badge badge-simple">Simple</span></td><td><code>tests/alerts/alert-handling.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@alerts</span></td></tr>
+    <tr><td>3</td><td>Entering a text in alert text box</td><td><span class="badge badge-complex">Complex</span></td><td><code>tests/alerts/alert-handling.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@alerts</span></td></tr>
+    <tr><td>4</td><td>Getting a text from alert</td><td><span class="badge badge-complex">Complex</span></td><td><code>tests/alerts/alert-handling.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@alerts</span></td></tr>
+  </table>
+
+  <h3>Module 3: How to Handle Frames (2 tests)</h3>
+  <table>
+    <tr><th>#</th><th>Katalon Test Case</th><th>Classification</th><th>Playwright Target</th><th>Tags</th></tr>
+    <tr><td>1</td><td>Switch To Frame</td><td><span class="badge badge-complex">Complex</span></td><td><code>tests/frames/frame-handling.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@frames</span></td></tr>
+    <tr><td>2</td><td>Switch To Default Content</td><td><span class="badge badge-complex">Complex</span></td><td><code>tests/frames/frame-handling.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@frames</span></td></tr>
+  </table>
+
+  <h3>Module 4: How to Handle Windows (3 tests)</h3>
+  <table>
+    <tr><th>#</th><th>Katalon Test Case</th><th>Classification</th><th>Playwright Target</th><th>Tags</th></tr>
+    <tr><td>1</td><td>Switch To Window Index</td><td><span class="badge badge-complex">Complex</span></td><td><code>tests/windows/window-handling.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@windows</span></td></tr>
+    <tr><td>2</td><td>Switch To Window Title</td><td><span class="badge badge-complex">Complex</span></td><td><code>tests/windows/window-handling.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@windows</span></td></tr>
+    <tr><td>3</td><td>Switch To Window Url</td><td><span class="badge badge-complex">Complex</span></td><td><code>tests/windows/window-handling.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@windows</span></td></tr>
+  </table>
+
+  <h3>Module 5: How to Handle File Uploads (3 tests)</h3>
+  <table>
+    <tr><th>#</th><th>Katalon Test Case</th><th>Classification</th><th>Playwright Target</th><th>Tags</th></tr>
+    <tr><td>1</td><td>Upload File</td><td><span class="badge badge-simple">Simple</span></td><td><code>tests/uploads/file-upload.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@upload</span></td></tr>
+    <tr><td>2</td><td>Upload file by Sendkeys</td><td><span class="badge badge-simple">Simple</span></td><td><code>tests/uploads/file-upload.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@upload</span></td></tr>
+    <tr><td>3</td><td>Verify File Downloaded</td><td><span class="badge badge-complex">Complex</span></td><td><code>tests/uploads/file-download.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@upload</span></td></tr>
+  </table>
+
+  <h3>Module 6: How to use Test Data (3 tests)</h3>
+  <table>
+    <tr><th>#</th><th>Katalon Test Case</th><th>Classification</th><th>Playwright Target</th><th>Tags</th></tr>
+    <tr><td>1</td><td>Internal Test data reading</td><td><span class="badge badge-keyword">Keyword-heavy</span></td><td><code>tests/data/test-data-reading.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@data</span></td></tr>
+    <tr><td>2</td><td>Excel file Test data reading</td><td><span class="badge badge-keyword">Keyword-heavy</span></td><td><code>tests/data/test-data-reading.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@data</span></td></tr>
+    <tr><td>3</td><td>CSV file Test data reading</td><td><span class="badge badge-keyword">Keyword-heavy</span></td><td><code>tests/data/test-data-reading.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@data</span></td></tr>
+  </table>
+
+  <h3>Module 7: Webtable_Handling (2 tests)</h3>
+  <table>
+    <tr><th>#</th><th>Katalon Test Case</th><th>Classification</th><th>Playwright Target</th><th>Tags</th></tr>
+    <tr><td>1</td><td>WebTables_Handling_Example_1</td><td><span class="badge badge-complex">Complex</span></td><td><code>tests/webtable/webtable-handling.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@webtable</span></td></tr>
+    <tr><td>2</td><td>WebTables_Handling_Example_2</td><td><span class="badge badge-complex">Complex</span></td><td><code>tests/webtable/webtable-handling.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@webtable</span></td></tr>
+  </table>
+
+  <h3>Module 8: Record and Playback (7 tests)</h3>
+  <table>
+    <tr><th>#</th><th>Katalon Test Case</th><th>Classification</th><th>Playwright Target</th><th>Tags</th></tr>
+    <tr><td>1</td><td>Record and Play Back</td><td><span class="badge badge-simple">Simple</span></td><td><code>tests/playback/record-playback.spec.ts</code></td><td><span class="tag">@smoke</span><span class="tag">@playback</span></td></tr>
+    <tr><td>2</td><td>Change Element Names</td><td><span class="badge badge-simple">Simple</span></td><td><code>tests/playback/record-playback.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@playback</span></td></tr>
+    <tr><td>3</td><td>Add Synchronization Commands</td><td><span class="badge badge-simple">Simple</span></td><td><code>tests/playback/record-playback.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@playback</span></td></tr>
+    <tr><td>4</td><td>Add Commands at Runtime Record</td><td><span class="badge badge-simple">Simple</span></td><td><code>tests/playback/record-playback.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@playback</span></td></tr>
+    <tr><td>5</td><td>Handle Text Box</td><td><span class="badge badge-simple">Simple</span></td><td><code>tests/playback/record-playback.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@playback</span></td></tr>
+    <tr><td>6</td><td>Handle Button and CheckBox</td><td><span class="badge badge-simple">Simple</span></td><td><code>tests/playback/record-playback.spec.ts</code></td><td><span class="tag">@smoke</span><span class="tag">@playback</span></td></tr>
+    <tr><td>7</td><td>Handle Radio Button</td><td><span class="badge badge-simple">Simple</span></td><td><code>tests/playback/record-playback.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@playback</span></td></tr>
+  </table>
+
+  <h3>Module 9: Custom Keyword Dropdown Verification (2 tests)</h3>
+  <table>
+    <tr><th>#</th><th>Katalon Test Case</th><th>Classification</th><th>Playwright Target</th><th>Tags</th></tr>
+    <tr><td>1</td><td>DropDown_Values_Alphabetical Order</td><td><span class="badge badge-keyword">Keyword-heavy</span></td><td><code>tests/dropdown/dropdown-keyword-verification.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@dropdown</span></td></tr>
+    <tr><td>2</td><td>VerifyExpectedAndActualValuesInADropdown</td><td><span class="badge badge-keyword">Keyword-heavy</span></td><td><code>tests/dropdown/dropdown-keyword-verification.spec.ts</code></td><td><span class="tag">@regression</span><span class="tag">@dropdown</span></td></tr>
+  </table>
+</section>
+
+<section id="suites" class="section">
+  <h2>Test Suites &mdash; Mapping</h2>
+  <table>
+    <tr><th>Katalon Suite</th><th>Type</th><th>Playwright Equivalent</th><th>Execution</th></tr>
+    <tr><td>Regression Test Suite 1</td><td>Standard (14 tests)</td><td><code>npx playwright test --grep @regression</code> (subset 1)</td><td>grep + folder</td></tr>
+    <tr><td>Regression Test Suite 2</td><td>Standard (7 tests)</td><td><code>npx playwright test --grep @regression</code> (subset 2)</td><td>grep + folder</td></tr>
+    <tr><td>Regression Test Suite collection</td><td>Collection</td><td><code>npx playwright test --grep @regression</code></td><td>Full regression</td></tr>
+    <tr><td>New Test Suite</td><td>Standard (37 tests)</td><td><code>npx playwright test</code></td><td>Full run</td></tr>
+  </table>
+</section>
+
+<section id="keywords" class="section">
+  <h2>Custom Keywords &mdash; Mapping</h2>
+
+  <h3>randomData/TestDataGenerator &rarr; <code>keywords/testData.keywords.ts</code></h3>
+  <table>
+    <tr><th>Groovy Method</th><th>TS Function</th><th>Notes</th></tr>
+    <tr><td><code>getRandomParagraphs(int, int)</code></td><td><code>getRandomParagraphs(min, max)</code></td><td>Custom implementation</td></tr>
+    <tr><td><code>getRandomName(int, int)</code></td><td><code>getRandomName()</code></td><td>Alpha-only</td></tr>
+    <tr><td><code>getRandomEmail()</code></td><td><code>getRandomEmail()</code></td><td></td></tr>
+    <tr><td><code>set_RandomNumber(long)</code></td><td><code>getRandomNumber(length)</code></td><td>Max 18 digits</td></tr>
+    <tr><td><code>getRandomPhoneNumberINDIA()</code></td><td><code>getRandomIndianPhone()</code></td><td>Starts with 9</td></tr>
+    <tr><td><code>getRandom_Mailiantor_Email()</code></td><td><code>getRandomMailinatorEmail()</code></td><td>@mailinator.com</td></tr>
+  </table>
+
+  <h3>reusableComponents &rarr; <code>keywords/*.keywords.ts</code></h3>
+  <table>
+    <tr><th>Groovy Class</th><th>TS Module</th><th>Key Methods</th></tr>
+    <tr><td>VerifyDataInWebTable</td><td><code>webTable.keywords.ts</code></td><td>verifyTextInTableColumn, editDeleteClickInTable, performAnchorClickInTable</td></tr>
+    <tr><td>webTable</td><td><code>webTable.keywords.ts</code></td><td>editDeleteUpdateAnchorActions, getTextFromWebTable, selectCheckboxFromWebTable</td></tr>
+    <tr><td>DatepickerHandler</td><td><code>datepicker.keywords.ts</code></td><td>handleDatepicker</td></tr>
+    <tr><td>HighlightElement</td><td><code>highlight.keywords.ts</code></td><td>highlightElement</td></tr>
+    <tr><td>VerifyDrodownValues_AlphabeticalOrder</td><td><code>dropdown.keywords.ts</code></td><td>verifyDropdownAlphabeticalOrder</td></tr>
+    <tr><td>VerifyExpectedAndActualOptionsInDropdown</td><td><code>dropdown.keywords.ts</code></td><td>verifyDropdownOptions</td></tr>
+    <tr><td>Verify_Text_In_WebElement</td><td><code>textVerification.keywords.ts</code></td><td>verifyTextInElement</td></tr>
+  </table>
+</section>
+
+<section id="object-repo" class="section">
+  <h2>Object Repository &mdash; Mapping (Key Items)</h2>
+  <table>
+    <tr><th>Katalon Object</th><th>Locator Strategy</th><th>Playwright Locator</th><th>Target File</th></tr>
+    <tr><td>Alerts/button_ClickHere</td><td>id=AlertBoxBtn</td><td><code>page.locator('#AlertBoxBtn')</code></td><td>selectors/alerts.selectors.ts</td></tr>
+    <tr><td>DropDown/comboBox_Role</td><td>id=Role</td><td><code>page.locator('#Role')</code></td><td>selectors/dropdown.selectors.ts</td></tr>
+    <tr><td>DropDown/dropdown_Month</td><td>id=months</td><td><code>page.locator('#months')</code></td><td>selectors/dropdown.selectors.ts</td></tr>
+    <tr><td>Frames/Frame Heading</td><td>xpath</td><td><code>page.locator('#content div h3')</code></td><td>selectors/frames.selectors.ts</td></tr>
+    <tr><td>Windows/Link_Click Here</td><td>link text</td><td><code>page.getByRole('link', { name: 'Click Here' })</code></td><td>selectors/windows.selectors.ts</td></tr>
+    <tr><td>CURA/a_Make Appointment</td><td>id=btn-make-appointment</td><td><code>page.locator('#btn-make-appointment')</code></td><td>pages/CuraHealthcarePage.ts</td></tr>
+    <tr><td>CURA/button_Login</td><td>id=btn-login</td><td><code>page.locator('#btn-login')</code></td><td>pages/CuraHealthcarePage.ts</td></tr>
+    <tr><td>Upload File</td><td>id=uploadfile_0</td><td><code>page.locator('#uploadfile_0')</code></td><td>selectors/upload.selectors.ts</td></tr>
+  </table>
+</section>
+
+<section id="globals" class="section">
+  <h2>Global Variables / Profiles &mdash; Mapping</h2>
+  <table>
+    <tr><th>Katalon GlobalVariable</th><th>Type</th><th>Env Var / Config</th><th>Default Value</th></tr>
+    <tr><td>URL_Katalon_Demo</td><td>URL</td><td>URL_KATALON_DEMO</td><td>http://demoaut.katalon.com</td></tr>
+    <tr><td>FileDownloadCheckingURL</td><td>URL</td><td>FILE_DOWNLOAD_URL</td><td>http://spreadsheetpage.com/index.php/file/C35/P10/</td></tr>
+    <tr><td>URL_Iframe</td><td>URL</td><td>URL_IFRAME</td><td>http://the-internet.herokuapp.com/iframe</td></tr>
+    <tr><td>URL_WindowHandeling</td><td>URL</td><td>URL_WINDOW_HANDLING</td><td>http://the-internet.herokuapp.com/windows</td></tr>
+    <tr><td>Dropdown_Html_path</td><td>File path</td><td>env.htmlFixturesDir + '/Dropdown.html'</td><td>Resolved at runtime</td></tr>
+    <tr><td>Alerts_Html_path</td><td>File path</td><td>env.htmlFixturesDir + '/How to Handle Alerts.html'</td><td>Resolved at runtime</td></tr>
+    <tr><td>Frames_Html_Path</td><td>File path</td><td>env.htmlFixturesDir + '/How to Handle Frames.html'</td><td>Resolved at runtime</td></tr>
+    <tr><td>MultiSelection_dropDown_Html_Path</td><td>File path</td><td>env.htmlFixturesDir + '/MultiSelection_dropDown.html'</td><td>Resolved at runtime</td></tr>
+    <tr><td>UploadFile_Html_Path</td><td>File path</td><td>env.htmlFixturesDir + '/UploadFile.html'</td><td>Resolved at runtime</td></tr>
+    <tr><td>WebTable1_Html_Path</td><td>File path</td><td>env.htmlFixturesDir + '/WebTable_Handling_Scenario1.html'</td><td>Resolved at runtime</td></tr>
+    <tr><td>WebTable2_Html_Path</td><td>File path</td><td>env.htmlFixturesDir + '/WebTable_Handling_Scenario2.html'</td><td>Resolved at runtime</td></tr>
+    <tr><td>Image_Upload_Path</td><td>File path</td><td>env.imageFilesDir + '/Desert.jpg'</td><td>Resolved at runtime</td></tr>
+    <tr><td>Excel_TestData_Path</td><td>File path</td><td>env.testDataDir + '/Excel Test Data.xlsx'</td><td>Resolved at runtime</td></tr>
+    <tr><td>CSV_TestData_Path</td><td>File path</td><td>env.testDataDir + '/CSV Test Data File.csv'</td><td>Resolved at runtime</td></tr>
+  </table>
+</section>
+
+<section id="data-files" class="section">
+  <h2>Data Files &mdash; Mapping</h2>
+  <table>
+    <tr><th>Katalon Data File</th><th>Driver</th><th>Playwright Equivalent</th></tr>
+    <tr><td>Internal Test Data.dat</td><td>InternalData (3 rows)</td><td><code>utils/dataUtils.ts</code> &rarr; <code>internalLoginTestData</code> constant</td></tr>
+    <tr><td>Excel file Test Data Login.dat</td><td>ExcelFile (Sheet1)</td><td><code>test-data/login-test-data.json</code></td></tr>
+    <tr><td>CSV File Test Data.dat</td><td>CSV</td><td><code>test-data/csv-test-data.csv</code> via <code>readCsvData()</code></td></tr>
+  </table>
+</section>
+
+<section id="risks" class="section">
+  <h2>High-Risk Areas &amp; Recommended Refactors</h2>
+  <table class="risk-table">
+    <tr><th>Area</th><th>Risk</th><th>Recommendation</th></tr>
+    <tr><td><span class="badge badge-risk-high">HIGH</span> File download verification</td><td>Hardcoded D:\ path, 90s sleep</td><td>Rewrite with Playwright download API</td></tr>
+    <tr><td><span class="badge badge-risk-high">HIGH</span> Data file paths</td><td>Absolute Windows paths</td><td>Use relative paths via env.testDataDir</td></tr>
+    <tr><td><span class="badge badge-risk-high">HIGH</span> Thread.sleep() calls</td><td>18+ instances (1.5&ndash;5s)</td><td>Replace with auto-waits and expect()</td></tr>
+    <tr><td><span class="badge badge-risk-med">MEDIUM</span> WebDriver direct access</td><td>Tests use DriverFactory.getWebDriver()</td><td>Rewrite with Playwright Locator API</td></tr>
+    <tr><td><span class="badge badge-risk-med">MEDIUM</span> Multi-window handling</td><td>Katalon switchToWindow*</td><td>Use context.waitForEvent('page')</td></tr>
+    <tr><td><span class="badge badge-risk-med">MEDIUM</span> Alert handling via Selenium</td><td>driver.switchTo().alert()</td><td>Use page.on('dialog') events</td></tr>
+    <tr><td><span class="badge badge-risk-med">MEDIUM</span> WebTable keywords</td><td>Heavy XPath traversal</td><td>Simplify with locator chaining</td></tr>
+    <tr><td><span class="badge badge-risk-med">MEDIUM</span> lorem-2.1.jar</td><td>External JAR dependency</td><td>Custom TS implementation or faker</td></tr>
+  </table>
+</section>
+
+<section id="pr-plan" class="section">
+  <h2>PR Sequence</h2>
+  <table>
+    <tr><th>PR #</th><th>Title</th><th>Contents</th></tr>
+    <tr><td>1</td><td><code>chore: scaffold playwright ts framework</code></td><td>Config, package.json, tsconfig, eslint, prettier, folder structure, fixtures, utils, env, base page, migration matrix</td></tr>
+    <tr><td>2</td><td><code>feat: migrate object repository + locator strategy</code></td><td>Page objects, selectors modules, all 42 OR items converted</td></tr>
+    <tr><td>3</td><td><code>feat: migrate custom keywords to ts helpers</code></td><td>8 keyword classes &rarr; TS modules with async functions</td></tr>
+    <tr><td>4</td><td><code>feat: migrate tests for all modules</code></td><td>38 test cases converted with tags and suite grouping</td></tr>
+    <tr><td>5</td><td><code>ci: add jenkins pipeline + reports</code></td><td>Jenkinsfile, artifact publishing, targeted execution</td></tr>
+  </table>
+</section>
+
+<footer style="margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.8rem;">
+  Generated for katalon-web-automation migration project &bull; Playwright TypeScript Framework
+</footer>
+
+</body>
+</html>
