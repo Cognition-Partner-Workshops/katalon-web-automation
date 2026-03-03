@@ -13,8 +13,11 @@
  *   Keywords/reusableComponents/Verify_Text_In_WebElement → textVerification.keywords.ts
  *
  * Each @Keyword method becomes an exported async function.
- * Placeholder exports - implementations will be added in PR #3.
  */
 
-// Will be populated in the migration library PR
-export {};
+export * from './webTable.keywords';
+export * from './dropdown.keywords';
+export * from './highlight.keywords';
+export * from './datepicker.keywords';
+export * from './textVerification.keywords';
+export * from './testData.keywords';
